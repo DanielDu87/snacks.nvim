@@ -30,7 +30,11 @@ local function norm(path)
 end
 
 local function assert_dir(path)
-  assert(vim.fn.isdirectory(path) == 1, "Not a directory: " .. path)
+  if vim.fn.isdirectory(path) ~= 1 then
+    -- 静默忽略非目录路径，避免在扫描文件系统时抛出错误
+    return false
+  end
+  return true
 end
 
 -- local function assert_file(path)
@@ -232,7 +236,9 @@ end
 ---@param opts? {expand?: boolean}|snacks.picker.explorer.Filter
 function Tree:get(cwd, cb, opts)
   opts = opts or {}
-  assert_dir(cwd)
+  if not assert_dir(cwd) then
+    return -- 如果不是目录，直接返回
+  end
   local node = self:find(cwd)
   node.open = true
   local filter = self:filter(opts)
@@ -275,7 +281,9 @@ end
 ---@param cwd string
 ---@param path string
 function Tree:is_visible(cwd, path)
-  assert_dir(cwd)
+  if not assert_dir(cwd) then
+    return false -- 如果 cwd 不是目录，返回 false
+  end
   if cwd == path then
     return true
   end

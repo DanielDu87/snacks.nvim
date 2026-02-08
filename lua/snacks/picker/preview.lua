@@ -129,7 +129,7 @@ function M.file(ctx)
 
       local stat = uv.fs_stat(path)
       if not stat then
-        ctx.preview:notify("file not found: " .. path, "error")
+        ctx.preview:notify("文件已被删除", "warn")
         return false
       end
       if stat.type == "directory" then
